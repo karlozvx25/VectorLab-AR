@@ -276,7 +276,8 @@ export default function GraphCalculator({
   const generate = () => {
     try {
       const fn = compileFormula(expression);
-      setSurfaceFn(fn);
+      // Envuelta en una función: si se pasa `fn` directo, React la ejecuta como "updater".
+      setSurfaceFn(() => fn);
       setSurfaceError("");
       onSurfaceChange?.(expression.trim());
     } catch (e) {
