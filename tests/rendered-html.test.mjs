@@ -28,7 +28,7 @@ test("conserva el parser seguro y el generador GLB", async () => {
   const [math, route, page] = await Promise.all([
     readFile(new URL("../lib/math.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/model/route.ts", import.meta.url), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/ArLauncher.tsx", import.meta.url), "utf8"),
   ]);
   assert.match(math, /function compileFormula/);
   assert.doesNotMatch(math, /\beval\s*\(|new Function/);

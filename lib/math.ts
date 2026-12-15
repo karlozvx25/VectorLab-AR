@@ -22,6 +22,9 @@ function tokenize(source: string): Token[] {
       tokens.push({ kind: "name", value: source.slice(start, i).toLowerCase() }); continue;
     }
     if ("+-*/^()".includes(c)) { tokens.push({ kind: "op", value: c }); i++; continue }
+    if ("∇∂∫∬∭∮Σ‖∞≤≥≠≈∈→∥⟂∠Δ".includes(c) || /[α-ωΑ-Ω]/.test(c)) {
+      throw new Error(`“${c}” es notación: la calculadora solo evalúa z = f(x, y) con x, y y funciones.`);
+    }
     throw new Error(`Símbolo no permitido: ${c}`);
   }
   tokens.push({ kind: "eof", value: "" });
@@ -29,7 +32,16 @@ function tokenize(source: string): Token[] {
 }
 
 export function compileFormula(value: string): MathFn {
-  const source = value.trim().replace(/^z\s*=\s*/i, "");
+  const source = value
+    .trim()
+    .replace(/^z\s*=\s*/i, "")
+    .replace(/[−–]/g, "-")
+    .replace(/[×·∗]/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/π/g, "pi")
+    .replace(/√/g, "sqrt")
+    .replace(/²/g, "^2")
+    .replace(/³/g, "^3");
   if (!source || source.length > 180) throw new Error("Escribe una ecuación más corta.");
   const tokens = tokenize(source); let at = 0;
   const peek = () => tokens[at];
@@ -44,7 +56,8 @@ export function compileFormula(value: string): MathFn {
       if (name === "x") return x=>x;
       if (name === "y") return (_x,y)=>y;
       if (name === "pi") return ()=>Math.PI;
-      const functions:Record<string,(n:number)=>number>={sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp,log:Math.log};
+      if (name === "e") return ()=>Math.E;
+      const functions:Record<string,(n:number)=>number>={sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp,log:Math.log,ln:Math.log,asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh};
       const fn=functions[name]; if(!fn) throw new Error(`Función no permitida: ${name}.`);
       take("("); const arg=expression(); take(")"); return (x,y)=>fn(arg(x,y));
     }
